@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿
+using Mediator;
 using Microsoft.AspNetCore.Mvc;
 using TabletopStats.Application.UseCases.Commons.Bases;
 using TabletopStats.Application.UseCases.SessionLog.Commands.CreateAdventure;

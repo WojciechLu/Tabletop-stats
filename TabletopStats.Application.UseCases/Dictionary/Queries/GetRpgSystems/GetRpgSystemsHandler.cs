@@ -1,5 +1,5 @@
 ﻿using MapsterMapper;
-using MediatR;
+using Mediator;
 using TabletopStats.Application.Dto;
 using TabletopStats.Application.Interface.Persistence;
 using TabletopStats.Application.UseCases.Commons.Bases;
@@ -11,7 +11,7 @@ namespace TabletopStats.Application.UseCases.Dictionary.Queries;
 public class GetRpgSystemsHandler(IUnitOfWork unitOfWork)
     : IRequestHandler<GetRpgSystemsQuery, BaseResponse<IEnumerable<RpgSystemDto>>>
 {
-    public async Task<BaseResponse<IEnumerable<RpgSystemDto>>> Handle(GetRpgSystemsQuery request, CancellationToken cancellationToken)
+    public async ValueTask<BaseResponse<IEnumerable<RpgSystemDto>>> Handle(GetRpgSystemsQuery request, CancellationToken cancellationToken)
     {
         var rpgSystem = await unitOfWork.RpgSystems.GetAllLikeAsync(request.Name);
         return new BaseResponse<IEnumerable<RpgSystemDto>>

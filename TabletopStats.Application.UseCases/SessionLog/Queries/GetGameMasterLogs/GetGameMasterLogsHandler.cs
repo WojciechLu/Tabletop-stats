@@ -1,5 +1,5 @@
 ﻿using MapsterMapper;
-using MediatR;
+using Mediator;
 using TabletopStats.Application.Dto;
 using TabletopStats.Application.Interface.Persistence;
 using TabletopStats.Application.UseCases.Commons.Bases;
@@ -8,7 +8,7 @@ namespace TabletopStats.Application.UseCases.SessionLog.Queries.GetGameMasterLog
 
 public class GetGameMasterLogsHandler(IUnitOfWork unitOfWork, IMapper mapper) : IRequestHandler<GetGameMasterLogsQuery, BaseResponse<IEnumerable<SessionLogDto>>>
 {
-    public async Task<BaseResponse<IEnumerable<SessionLogDto>>> Handle(GetGameMasterLogsQuery request, CancellationToken cancellationToken)
+    public async ValueTask<BaseResponse<IEnumerable<SessionLogDto>>> Handle(GetGameMasterLogsQuery request, CancellationToken cancellationToken)
     {
         var sessions = await unitOfWork.SessionLogs.GetGameMasterLogsAsync(request.GameMasterId, request.PageNumber, request.PageSize);
         var sessionDtos = mapper.Map<IEnumerable<SessionLogDto>>(sessions);

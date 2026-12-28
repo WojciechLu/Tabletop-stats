@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { SimpleTable, HeaderObject, Theme } from "simple-table-core";
-import "simple-table-core/styles.css";
+import { SimpleTable, Theme, type ReactColumnDef } from "@simple-table/react";
+import "@simple-table/react/styles.css";
 import sessionLogService from "../../../services/sessionLogService";
 import { guid } from "../../../models/types/Guid";
 import { SessionLogParsed } from "../../../models/SessionLog";
@@ -10,12 +10,12 @@ import CreateSessionLogModal from "../../common/Modal/CreateSessionLogModal";
 import StatsForm from "./StatsForm";
 
 const ROWS_PER_PAGE = 10;
-const headers: HeaderObject[] = [
+const headers: ReactColumnDef[] = [
   {
     accessor: "sessionId",
     label: "ID",
     width: 80,
-    isSortable: false,
+    sortable: false,
     type: "string",
     hide: true,
   },
@@ -23,21 +23,21 @@ const headers: HeaderObject[] = [
     accessor: "sessionName",
     label: "Session Name",
     width: 200,
-    isSortable: true,
+    sortable: true,
     type: "string",
   },
   {
     accessor: "rpgSystemName",
     label: "Rpg System",
     width: 120,
-    isSortable: true,
+    sortable: true,
     type: "string",
   },
   {
     accessor: "description",
     label: "Description",
     width: 100,
-    isSortable: true,
+    sortable: true,
     type: "string",
     hide: true,
   },
@@ -45,29 +45,29 @@ const headers: HeaderObject[] = [
     accessor: "gameMasterName",
     label: "Game Master",
     width: 150,
-    isSortable: true,
+    sortable: true,
     type: "string",
   },
   {
-    accessor: "players",
+    accessor: "playerNames",
     label: "Players",
     minWidth: 80,
     width: "1fr",
-    isSortable: true,
+    sortable: false,
     type: "other",
   },
   {
     accessor: "parsedStartTime",
     label: "Date",
     width: 150,
-    isSortable: true,
+    sortable: true,
     type: "date",
   },
   {
     accessor: "duration",
     label: "Duration [h]",
     width: 150,
-    isSortable: true,
+    sortable: true,
     type: "string",
   },
 ];
@@ -131,17 +131,16 @@ const StatsPage = ({
   return (
     <>
       <SimpleTable
-        defaultHeaders={headers}
-        editColumns
+        columns={headers}
+        enableColumnEditor={true}
         height={height}
-        rowIdAccessor="sessionId"
-        rowHeight={32}
+        getRowId={({ row }) => row.sessionId}        
         selectableCells
         rows={parsedRows}
         rowsPerPage={pageSize}
         serverSidePagination
-        shouldPaginate
-        theme={theme}
+        enablePagination
+        oddColumnBackground
         footerRenderer={(props) => (
           <Footer {...props} onCreateLogClick={onCreateLogClick} />
         )}

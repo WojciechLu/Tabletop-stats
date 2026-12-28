@@ -1,4 +1,4 @@
-﻿using MediatR;
+﻿using Mediator;
 using TabletopStats.Application.Interface.Persistence;
 using TabletopStats.Application.UseCases.Commons.Bases;
 using TabletopStats.Domain.Entities;
@@ -7,7 +7,7 @@ namespace TabletopStats.Application.UseCases.Persons.Commands.CreatePlayer;
 
 public class CreatePlayerHandler(IUnitOfWork unitOfWork) : IRequestHandler<CreatePlayerCommand, BaseResponse<bool>>
 {
-    public async Task<BaseResponse<bool>> Handle(CreatePlayerCommand request, CancellationToken cancellationToken)
+    public async ValueTask<BaseResponse<bool>> Handle(CreatePlayerCommand request, CancellationToken cancellationToken)
     {
         var response = new BaseResponse<bool>();
         try

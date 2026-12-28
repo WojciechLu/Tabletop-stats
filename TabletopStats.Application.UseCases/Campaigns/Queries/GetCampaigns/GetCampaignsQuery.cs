@@ -1,4 +1,4 @@
-﻿using MediatR;
+﻿using Mediator;
 using TabletopStats.Application.Dto;
 using TabletopStats.Application.UseCases.Commons.Bases;
 

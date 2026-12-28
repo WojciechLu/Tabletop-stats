@@ -1,4 +1,4 @@
-﻿using MediatR;
+﻿using Mediator;
 using TabletopStats.Application.Interface.Persistence;
 using TabletopStats.Application.UseCases.Commons.Bases;
 
@@ -6,12 +6,12 @@ namespace TabletopStats.Application.UseCases.SessionLog.Commands.CreateSessionLo
 
 public class CreateSessionLogHandler(IUnitOfWork unitOfWork) : IRequestHandler<CreateSessionLogCommand, BaseResponse<bool>>
 {
-    public async Task<BaseResponse<bool>> Handle(CreateSessionLogCommand request, CancellationToken cancellationToken)
+    public async ValueTask<BaseResponse<bool>> Handle(CreateSessionLogCommand request, CancellationToken cancellationToken)
     {
         var adventure = request.AdventureId.HasValue
             ? await unitOfWork.Adventures.GetAsync(request.AdventureId.Value)
             : null;
-        var rpgSystem = await unitOfWork.RpgSystems.GetByCode(request.RpgSystemCode);
+        var rpgSystem = await unitOfWork.RpgSystems.GetByCode(request.RpgSystem.Code);
         var players = await unitOfWork.Persons.GetList(request.Players.Select(x => x.Id));
         var gameMaster = request.GameMaster?.Id != null
             ? await unitOfWork.Persons.GetAsync(request.GameMaster.Id)

@@ -1,4 +1,4 @@
-﻿using MediatR;
+﻿using Mediator;
 using TabletopStats.Application.Interface.Persistence;
 using TabletopStats.Application.UseCases.Commons.Bases;
 using TabletopStats.Domain.Entities;
@@ -8,7 +8,7 @@ namespace TabletopStats.Application.UseCases.SessionLog.Commands.CreateAdventure
 public class CreateAdventureHandler(IUnitOfWork unitOfWork)
     : IRequestHandler<CreateAdventureCommand, BaseResponse<bool>>
 {
-    public async Task<BaseResponse<bool>> Handle(CreateAdventureCommand request, CancellationToken cancellationToken)
+    public async ValueTask<BaseResponse<bool>> Handle(CreateAdventureCommand request, CancellationToken cancellationToken)
     {
         try
         {

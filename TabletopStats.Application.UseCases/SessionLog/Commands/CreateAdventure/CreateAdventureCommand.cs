@@ -1,4 +1,4 @@
-﻿using MediatR;
+﻿using Mediator;
 using TabletopStats.Application.UseCases.Commons.Bases;
 
 namespace TabletopStats.Application.UseCases.SessionLog.Commands.CreateAdventure;

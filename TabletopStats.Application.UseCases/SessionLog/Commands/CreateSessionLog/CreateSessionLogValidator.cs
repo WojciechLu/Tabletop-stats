@@ -10,7 +10,7 @@ public class CreateSessionLogValidator: AbstractValidator<CreateSessionLogComman
         RuleFor(x => x.StartTime).NotNull().NotEmpty();
         RuleFor(x => x.EndTime).NotNull().NotEmpty();
         RuleFor(x => x.EndTime).GreaterThanOrEqualTo(x => x.StartTime);
-        RuleFor(x => x.RpgSystemCode).NotEmpty().NotNull().MinimumLength(3);
+        RuleFor(x => x.RpgSystem.Code).NotEmpty().NotNull().MinimumLength(3);
         RuleFor(x => x.Players).NotNull().NotEmpty();
     }
 }

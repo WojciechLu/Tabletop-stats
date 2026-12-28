@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿
+using Mediator;
 using Microsoft.AspNetCore.Mvc;
 using TabletopStats.Application.UseCases.Dictionary.Queries;
 using TabletopStats.Application.UseCases.Persons.Commands.CreatePlayer;

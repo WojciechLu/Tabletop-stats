@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿
+using Mediator;
 using Microsoft.AspNetCore.Mvc;
 using TabletopStats.Application.UseCases.Campaigns.Queries.GetAdventuresQuery;
 using TabletopStats.Application.UseCases.Campaigns.Queries.GetCampaigns;
