@@ -19,7 +19,7 @@ public class GetPlayerLogsHandler(IUnitOfWork unitOfWork, IMapper mapper) : IReq
         
         return new BaseResponse<IEnumerable<SessionLogDto>>
         {
-            succcess = true,
+            success = true,
             Data = sessionDts
         };
     }

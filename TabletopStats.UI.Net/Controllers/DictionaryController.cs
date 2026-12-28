@@ -25,7 +25,7 @@ public class DictionaryController: ControllerBase
     {
         var response = await _mediator.Send(query);
         
-        if (response.succcess)
+        if (response.success)
         {
             return Ok(response);
         }

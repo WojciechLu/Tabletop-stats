@@ -34,7 +34,7 @@ public class CreateSessionLogHandler(IUnitOfWork unitOfWork) : IRequestHandler<C
             await unitOfWork.SessionLogs.InsertAsync(session);
             return new BaseResponse<bool>
             {
-                succcess = true,
+                success = true,
                 Data = false
             };
         }
@@ -42,7 +42,7 @@ public class CreateSessionLogHandler(IUnitOfWork unitOfWork) : IRequestHandler<C
         {
             return new BaseResponse<bool>
             {
-                succcess = false,
+                success = false,
                 Data = false,
                 Message = ex.Message,
             };

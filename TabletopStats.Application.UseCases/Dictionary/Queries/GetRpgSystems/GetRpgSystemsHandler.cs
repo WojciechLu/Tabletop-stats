@@ -16,7 +16,7 @@ public class GetRpgSystemsHandler(IUnitOfWork unitOfWork)
         var rpgSystem = await unitOfWork.RpgSystems.GetAllLikeAsync(request.Name);
         return new BaseResponse<IEnumerable<RpgSystemDto>>
         {
-            succcess = true,
+            success = true,
             Data = rpgSystem.Select(x => new RpgSystemDto
             {
                 Code = x.Code,

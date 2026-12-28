@@ -27,7 +27,7 @@ public class AdminController: ControllerBase
         
         var response = await _mediator.Send(command);
         
-        if (response.succcess)
+        if (response.success)
         {
             return Ok(response);
         }

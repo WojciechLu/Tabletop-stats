@@ -1,5 +1,5 @@
 export interface ApiResponse<T>{
-    succcess: boolean,
+    success: boolean,
     data: T,
     message?: string,
     errors: BaseError[]

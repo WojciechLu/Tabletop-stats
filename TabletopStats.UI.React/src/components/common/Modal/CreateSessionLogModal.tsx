@@ -1,32 +1,46 @@
-import { faXmark } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { JSX } from "react";
 
 interface CreateSessionLogModalProps {
-  onCloseModal: () => void;
-  children: React.ReactNode | React.ReactNode[] | JSX.Element;
-  title?: string;
+onCloseModal: () => void;
+children: React.ReactNode | React.ReactNode[] | JSX.Element;
+title?: string;
+isExpanded?: boolean;
 }
 
 const CreateSessionLogModal = ({
-  onCloseModal,
-  children,
-  title,
+onCloseModal,
+children,
+title,
+isExpanded = false,
 }: CreateSessionLogModalProps) => {
-    return (<div className="fixed top-0 left-0 w-full h-full flex items-center justify-center bg-gray-500 bg-opacity-70">
-      <div className="bg-white rounded-md max-w-md w-full mx-4">
-        <nav className="bg-black text-white flex justify-between px-4 py-2">
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-500/70 p-4">
+      <div
+        className={`
+          bg-white rounded-md w-full mx-auto
+          max-h-[90vh] flex flex-col
+          transition-all duration-300 ease-in-out
+          ${isExpanded ? "max-w-5xl" : "max-w-md"}
+        `}
+      >
+        <nav className="bg-black text-white flex justify-between items-center px-4 py-2 shrink-0 rounded-t-md">
           <span className="text-lg">{title}</span>
+
           <button
-            className="bg-red-300 bg-opacity-50 py-1 px-2 hover:bg-red-500 hover:bg-opacity-70 transition-all rounded-full text-sm"
+            type="button"
+            className="bg-red-300/50 py-1 px-2 hover:bg-red-500/70 transition-all rounded-full text-sm"
             onClick={onCloseModal}
           >
             &#10005;
           </button>
         </nav>
-        <div className="py-8 px-4">{children}</div>
+
+        <div className="py-6 px-4 overflow-y-auto min-h-0">
+          {children}
+        </div>
       </div>
-    </div>)
+    </div>
+  );
 };
 
 export default CreateSessionLogModal;

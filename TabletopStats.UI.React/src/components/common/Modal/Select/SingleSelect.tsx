@@ -5,20 +5,32 @@ export interface Item {
   label: string;
 }
 
-interface SelectProps {
+interface SingleSelectProps {
   label: string;
   options: Item[];
-  onChange: (...event: any[]) => void;
+  value?: Item | null;
+  disabled?: boolean;
+  onChange: (item: Item) => void;
 }
 
 const SELECT_OPEN_EVENT = "custom-select-open";
 
-const SingleSelect = ({ label, options, onChange }: SelectProps) => {
-  const [selected, setSelected] = useState<Item | null>(null);
+const SingleSelect = ({
+  label,
+  options,
+  value,
+  disabled,
+  onChange,
+}: SingleSelectProps) => {
+  const [selected, setSelected] = useState<Item | null>(value ?? null);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 
   const selectRef = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    setSelected(value ?? null);
+  }, [value]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -38,18 +50,12 @@ const SingleSelect = ({ label, options, onChange }: SelectProps) => {
 
     document.addEventListener("mousedown", handleClickOutside);
 
-    window.addEventListener(
-      SELECT_OPEN_EVENT,
-      handleOtherSelectOpen
-    );
+    window.addEventListener(SELECT_OPEN_EVENT, handleOtherSelectOpen);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
 
-      window.removeEventListener(
-        SELECT_OPEN_EVENT,
-        handleOtherSelectOpen
-      );
+      window.removeEventListener(SELECT_OPEN_EVENT, handleOtherSelectOpen);
     };
   }, []);
 
@@ -71,7 +77,7 @@ const SingleSelect = ({ label, options, onChange }: SelectProps) => {
   };
 
   const filteredOptions = options.filter((item) =>
-    item.label.toLowerCase().includes(search.toLowerCase())
+    item.label.toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -80,8 +86,13 @@ const SingleSelect = ({ label, options, onChange }: SelectProps) => {
         <div className="relative">
           <button
             type="button"
+            disabled={disabled}
             onClick={toggleDropdown}
-            className="inline-flex justify-between w-full bg-gray-50 rounded px-2 py-2 text-base text-stone-500 border border-stone-300"
+            className={`inline-flex justify-between w-full rounded px-2 py-2 text-base border ${
+              disabled
+                ? "bg-gray-200 text-gray-400 border-gray-200 cursor-not-allowed"
+                : "bg-gray-50 text-stone-500 border-stone-300 cursor-pointer"
+            }`}
           >
             <span>{selected ? selected.label : label}</span>
             <span>▼</span>
@@ -103,9 +114,7 @@ const SingleSelect = ({ label, options, onChange }: SelectProps) => {
                     key={item.value}
                     onClick={() => toggleItem(item)}
                     className={`flex items-center gap-2 px-4 py-2 cursor-pointer ${
-                      selected?.value === item.value
-                        ? "bg-gray-200"
-                        : ""
+                      selected?.value === item.value ? "bg-gray-200" : ""
                     }`}
                   >
                     <span>{item.label}</span>

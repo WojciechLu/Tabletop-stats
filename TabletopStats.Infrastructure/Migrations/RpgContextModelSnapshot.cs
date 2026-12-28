@@ -71,11 +71,16 @@ namespace TabletopStats.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("GameMasterId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GameMasterId");
 
                     b.ToTable("Campaigns");
                 });
@@ -180,6 +185,16 @@ namespace TabletopStats.Infrastructure.Migrations
                     b.Navigation("Campaign");
                 });
 
+            modelBuilder.Entity("TabletopStats.Domain.Entities.Campaign", b =>
+                {
+                    b.HasOne("TabletopStats.Domain.Entities.Person", "GameMaster")
+                        .WithMany("CampaignsRun")
+                        .HasForeignKey("GameMasterId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("GameMaster");
+                });
+
             modelBuilder.Entity("TabletopStats.Domain.Entities.SessionLog", b =>
                 {
                     b.HasOne("TabletopStats.Domain.Entities.Adventure", "Adventure")
@@ -216,6 +231,8 @@ namespace TabletopStats.Infrastructure.Migrations
 
             modelBuilder.Entity("TabletopStats.Domain.Entities.Person", b =>
                 {
+                    b.Navigation("CampaignsRun");
+
                     b.Navigation("SessionRan");
                 });
 #pragma warning restore 612, 618

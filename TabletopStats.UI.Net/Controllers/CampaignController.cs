@@ -25,7 +25,7 @@ public class CampaignController: ControllerBase
     {
         var response = await _mediator.Send(new GetCampaignsQuery());
         
-        if (response.succcess)
+        if (response.success)
         {
             return Ok(response);
         }
@@ -41,7 +41,7 @@ public class CampaignController: ControllerBase
     {
         var response = await _mediator.Send(query);
         
-        if (response.succcess)
+        if (response.success)
         {
             return Ok(response);
         }

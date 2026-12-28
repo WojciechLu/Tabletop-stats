@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TabletopStats.Application.Interface.Persistence;
+using TabletopStats.Domain;
 using TabletopStats.Domain.Entities;
 
 namespace TabletopStats.Infrastructure.Repositories;
@@ -33,9 +34,8 @@ public class CampaignRepository(RpgContext context): ICampaignRepository
 
     public async Task<IEnumerable<Campaign>> GetAllAsync()
     {
-        var hardcodedUser = Guid.Parse("D6434E4D-0B8C-4892-9803-4702038BB818");
         return await context.Campaigns.Include(x => x.GameMaster)
-            .Where(x => x.GameMaster.Id == hardcodedUser)
+            .Where(x => x.GameMaster.Id == HardcodedUser.DefaultUser)
             .ToListAsync();
     }
 }

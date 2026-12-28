@@ -15,7 +15,8 @@ export interface SessionLog {
     duration: string,
     players: Player[],
     gameMaster?: Player,
-    rpgSystem: RpgSystem
+    rpgSystem: RpgSystem,
+    isOneShot: boolean
 }
 
 export interface SessionLogParsed extends Row {

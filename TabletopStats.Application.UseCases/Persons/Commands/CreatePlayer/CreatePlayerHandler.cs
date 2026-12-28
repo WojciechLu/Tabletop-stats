@@ -22,7 +22,7 @@ public class CreatePlayerHandler(IUnitOfWork unitOfWork) : IRequestHandler<Creat
             response.Message  = ex.Message;
         }
         response.Data = true;
-        response.succcess = true;
+        response.success = true;
         response.Message  = "Create succeed!";
         return response;
     }

@@ -82,6 +82,7 @@ const StatsPage = ({
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(ROWS_PER_PAGE);
   const [showModal, onShowModal] = useState<boolean>(false);
+  const [isModalExpanded, setIsModalExpanded] = useState(false);
 
   const { isPending, isError, error, data, isFetching } = useQuery({
     queryKey: ["playerSessionLogs", pageNumber, pageSize],
@@ -118,6 +119,7 @@ const StatsPage = ({
 
   const onCloseModal = () => {
     onShowModal(false);
+    setIsModalExpanded(false);
   };
 
   if (isPending) {
@@ -149,8 +151,10 @@ const StatsPage = ({
         <CreateSessionLogModal
           onCloseModal={onCloseModal}
           title="Create session log"
-          children={<StatsForm/>}
-        />
+          isExpanded={isModalExpanded}
+        >
+          <StatsForm onExpandedChange={setIsModalExpanded} />
+        </CreateSessionLogModal>
       )}
     </>
   );

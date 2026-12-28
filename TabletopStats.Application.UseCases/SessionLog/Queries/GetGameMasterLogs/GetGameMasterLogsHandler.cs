@@ -14,7 +14,7 @@ public class GetGameMasterLogsHandler(IUnitOfWork unitOfWork, IMapper mapper) : 
         var sessionDtos = mapper.Map<IEnumerable<SessionLogDto>>(sessions);
         return new BaseResponse<IEnumerable<SessionLogDto>>
         {
-            succcess = true,
+            success = true,
             Data = sessionDtos
         };
     }

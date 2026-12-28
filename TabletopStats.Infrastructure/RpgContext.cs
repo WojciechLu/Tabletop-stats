@@ -22,6 +22,11 @@ public class RpgContext(DbContextOptions options) : DbContext(options)
             .HasOne(e => e.GameMaster)
             .WithMany(e => e.SessionRan)
             .OnDelete(DeleteBehavior.SetNull);
+        
+        modelBuilder.Entity<Campaign>()
+            .HasOne(e => e.GameMaster)
+            .WithMany(x => x.CampaignsRun)
+            .OnDelete(DeleteBehavior.SetNull);
 
         modelBuilder.Entity<SessionLog>()
             .ToTable("SessionLogs");

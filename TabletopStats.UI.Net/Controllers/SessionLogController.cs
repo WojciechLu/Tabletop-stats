@@ -28,7 +28,7 @@ public class SessionLogController : ControllerBase
 
         var response = await _mediator.Send(command);
         
-        return response.succcess ? Ok(response) : BadRequest(response);
+        return response.success ? Ok(response) : BadRequest(response);
     }
     
     [HttpPost("GetPlayerLogs")]

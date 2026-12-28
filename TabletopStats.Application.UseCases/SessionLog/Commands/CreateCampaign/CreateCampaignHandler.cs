@@ -1,6 +1,7 @@
 ﻿using Mediator;
 using TabletopStats.Application.Interface.Persistence;
 using TabletopStats.Application.UseCases.Commons.Bases;
+using TabletopStats.Domain;
 using TabletopStats.Domain.Entities;
 
 namespace TabletopStats.Application.UseCases.SessionLog.Commands.CreateCampaign;
@@ -12,19 +13,21 @@ public class CreateCampaignHandler(IUnitOfWork unitOfWork)
     {
         try
         {
+            var hardcoded = await unitOfWork.Persons.GetAsync(HardcodedUser.DefaultUser);
             var campaign = new Campaign
             {
                 Id = Guid.NewGuid(),
                 Name = request.Name,
                 Description = request.Description ?? string.Empty,
-                Adventures = new List<Adventure>()
+                Adventures = new List<Adventure>(),
+                GameMaster = hardcoded
             };
 
             await unitOfWork.Campaigns.InsertAsync(campaign);
 
             return new BaseResponse<bool>
             {
-                succcess = true,
+                success = true,
                 Data = true
             };
         }
@@ -32,7 +35,7 @@ public class CreateCampaignHandler(IUnitOfWork unitOfWork)
         {
             return new BaseResponse<bool>
             {
-                succcess = false,
+                success = false,
                 Data = false,
                 Message = ex.Message
             };

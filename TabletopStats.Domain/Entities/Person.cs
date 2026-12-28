@@ -13,4 +13,5 @@ public class Person
 
     public Collection<SessionLog> SessionPlayed { get; set; } = new Collection<SessionLog>();
     public Collection<SessionLog> SessionRan { get; set; } = new Collection<SessionLog>();
+    public IEnumerable<Campaign>? CampaignsRun { get; set; }
 }

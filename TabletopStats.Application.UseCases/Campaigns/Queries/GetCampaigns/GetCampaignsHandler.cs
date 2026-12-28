@@ -6,15 +6,15 @@ using TabletopStats.Application.UseCases.Commons.Bases;
 namespace TabletopStats.Application.UseCases.Campaigns.Queries.GetCampaigns;
 
 public class GetCampaignsHandler(IUnitOfWork unitOfWork)
-    : IRequestHandler<GetCampaignsQuery, BaseResponse<IEnumerable<CampaingDto>>>
+    : IRequestHandler<GetCampaignsQuery, BaseResponse<IEnumerable<NameDto>>>
 {
-    public async ValueTask<BaseResponse<IEnumerable<CampaingDto>>> Handle(GetCampaignsQuery request, CancellationToken cancellationToken)
+    public async ValueTask<BaseResponse<IEnumerable<NameDto>>> Handle(GetCampaignsQuery request, CancellationToken cancellationToken)
     {
         var campaigns = await unitOfWork.Campaigns.GetAllAsync();
-        return new BaseResponse<IEnumerable<CampaingDto>>
+        return new BaseResponse<IEnumerable<NameDto>>
         {
-            succcess = true,
-            Data = campaigns.Select(x => new CampaingDto
+            success = true,
+            Data = campaigns.Select(x => new NameDto
             {
                 Id = x.Id,
                 Name = x.Name

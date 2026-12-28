@@ -33,7 +33,7 @@ public class CreateAdventureHandler(IUnitOfWork unitOfWork)
 
             return new BaseResponse<bool>
             {
-                succcess = true,
+                success = true,
                 Data = true
             };
         }
@@ -41,7 +41,7 @@ public class CreateAdventureHandler(IUnitOfWork unitOfWork)
         {
             return new BaseResponse<bool>
             {
-                succcess = false,
+                success = false,
                 Data = false,
                 Message = ex.Message
             };
