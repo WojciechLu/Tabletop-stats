@@ -13,23 +13,21 @@ public class CreateAdventureHandler(IUnitOfWork unitOfWork)
         try
         {
             var campaign = await unitOfWork.Campaigns.GetAsync(request.CampaignId);
-
+            
+            if (campaign == null)
+            {
+                throw new MissingFieldException("Campaign not found");
+            }
             var adventure = new Adventure
             {
                 Id = Guid.NewGuid(),
                 Name = request.Name,
                 Description = request.Description ?? string.Empty,
                 Sessions = [],
+                Campaign = campaign
             };
 
             await unitOfWork.Adventures.InsertAsync(adventure);
-
-            if (campaign != null)
-            {
-                campaign.Adventures ??= new List<Adventure>();
-                campaign.Adventures.Add(adventure);
-                await unitOfWork.Campaigns.UpdateAsync(campaign);
-            }
 
             return new BaseResponse<bool>
             {

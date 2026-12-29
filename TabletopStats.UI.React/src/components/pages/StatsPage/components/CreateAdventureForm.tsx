@@ -1,26 +1,28 @@
 import { useState } from "react";
 
 import Button from "../../../common/Button";
-import CampaignSelect from "./CampaignSelect";
 
 import {
-  CreateAdventureWithCampaignPayload,
   Adventure,
-  Campaign,
+  CreateAdventurePayload,
 } from "./types";
 import { Item } from "../../../common/Modal/Select/MultiSelect";
 import { guid } from "../../../../models/types/Guid";
+import { ApiResponse } from "../../../../models/ApiResponse";
+import campaignService from "../../../../services/campaignService";
+import { useQuery } from "@tanstack/react-query";
+import { SimpleName } from "../../../../models/SimpleName";
 
 interface Props {
-  onSubmit: (payload: CreateAdventureWithCampaignPayload) => Promise<Adventure>;
-  onCreated: (adventure: Adventure) => void;
+  onSubmit: (payload: CreateAdventurePayload) => Promise<ApiResponse<boolean>>;
+  onChange: (item: Item) => void
   onCancel: () => void;
-  campaign?: Item
+  campaign: Item | null
 }
 
 const CreateAdventureForm = ({
   onSubmit,
-  onCreated,
+  onChange,
   onCancel,
   campaign,
 }: Props) => {
@@ -30,6 +32,12 @@ const CreateAdventureForm = ({
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  
+  const { refetch } = useQuery({
+    queryKey: ["fetchAdventures"],
+    queryFn: campaignService.fetchAdventures,
+  });
+
   const handleSubmit = async () => {
     if (!name.trim() || isPending || !campaign || !campaign.value) return;
 
@@ -37,13 +45,31 @@ const CreateAdventureForm = ({
     setError(null);
 
     try {
-      const adventure = await onSubmit({
+      const result = await onSubmit({
         name: name.trim(),
         description: description.trim(),
         campaignId: guid(campaign.value),
       });
-
-      onCreated(adventure);
+      
+      
+      if (!result.success) return;
+  
+      const refreshedData = await refetch();
+  
+      const updatedCampaigns: SimpleName[] =
+        refreshedData.data?.data ?? [];
+  
+      const createdAdventure = updatedCampaigns.find(
+        (campaign) => campaign.name === name.trim()
+      );
+  
+      if (!createdAdventure) return;
+  
+      const selected: Item = {
+        label: createdAdventure.name,
+        value: createdAdventure.id,
+      };
+      onChange(selected);
     } catch {
       setError("Failed to create Adventure.");
     } finally {

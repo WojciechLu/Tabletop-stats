@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TabletopStats.Application.Interface.Persistence;
+using TabletopStats.Domain;
 using TabletopStats.Domain.Entities;
 
 namespace TabletopStats.Infrastructure.Repositories;
@@ -27,8 +28,11 @@ public class AdventureRepository(RpgContext context): IAdventureRepository
         return await context.Adventures.FirstOrDefaultAsync(x => x.Id == id);
     }
 
-    public Task<IEnumerable<Adventure>> GetAllAsync()
+    public async Task<IEnumerable<Adventure>> GetAllAsync()
     {
-        throw new NotImplementedException();
+        return await context.Adventures.Include(x => x.Campaign)
+            .ThenInclude(y => y.GameMaster)
+            .Where(x => x.Campaign.GameMaster != null && x.Campaign.GameMaster.Id == HardcodedUser.DefaultUser)
+            .ToListAsync();
     }
 }

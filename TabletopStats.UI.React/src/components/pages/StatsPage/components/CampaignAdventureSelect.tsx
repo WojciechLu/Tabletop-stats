@@ -19,10 +19,10 @@ import { RpgSystem } from "../../../../models/RpgSystem";
 import { guid } from "../../../../models/types/Guid";
 import { SimpleName } from "../../../../models/SimpleName";
 import { CREATE_ADVENTURE, CREATE_CAMPAIGN } from "../../../../constants/createSessionLogs";
+import sessionLogService from "../../../../services/sessionLogService";
 
 interface Props {
   setValue: UseFormSetValue<SessionLogFormValues>;
-  rpgSystem?: RpgSystem;
   fetchCampaigns: () => Promise<any>;
   onExpandedChange: (expanded: boolean) => void;
 }
@@ -30,13 +30,13 @@ interface Props {
 
 const CampaignAdventureSelect = ({
   setValue,
-  rpgSystem,
   fetchCampaigns,
   onExpandedChange,
 }: Props) => {
   const queryClient = useQueryClient();
 
   const [selectedCampaign, setSelectedCampaign] = useState<Item | null>(null);
+  const [selectedAdventure, setSelectedAdventure] = useState<Item | null>(null);
   const [isCreatingAdventure, setIsCreatingAdventure] = useState(false);
   const [isCreatingCampaign, setIsCreatingCampaign] = useState(false);
 
@@ -74,23 +74,17 @@ const CampaignAdventureSelect = ({
       return;
     }
 
-    const adventure = adventures.find(
-      (value) => value.id === item.value
+    const adventure = adventureOptions.find(
+      (option) => option.value === item.value
     );
 
     if (!adventure) return;
 
     setIsCreatingAdventure(false);
-    setSelectedCampaign(
-      adventuresResponse?.data
-        ? selectedCampaign?.value === adventure.id
-          ? selectedCampaign
-          : null
-        : null
-    );
+    setSelectedAdventure(adventure);
 
-    setValue("adventureId", guid(adventure.id));
-    setValue("campaignId", guid(adventure.id));
+    setValue("adventureId", guid(adventure.value));
+    setValue("campaignId", guid(selectedCampaign?.value ?? ""));
   };
 
   const handleCampaignChange = (campaign: Item | null) => {
@@ -108,17 +102,6 @@ const CampaignAdventureSelect = ({
     if(campaign?.value === CREATE_CAMPAIGN){
       setIsCreatingCampaign(true)
     }
-  };
-
-  const handleAdventureCreated = async (adventure: Adventure) => {
-    await queryClient.invalidateQueries({
-      queryKey: ["fetchAdventures"],
-    });
-
-    setValue("adventureId", adventure.adventureId);
-    setValue("campaignId", adventure.campaignId);
-
-    setIsCreatingAdventure(false);
   };
 
   return (
@@ -150,16 +133,16 @@ const CampaignAdventureSelect = ({
         <Select
           label="Select Adventure"
           options={adventureOptions}
+          value={selectedAdventure}
           onChange={handleAdventureChange}
           disabled={!selectedCampaign}
         />
 
         {isCreatingAdventure && (
           <CreateAdventureForm
-            rpgSystem={rpgSystem}
             campaign={selectedCampaign}
-            onSubmit={campaignService.createAdventure}
-            onCreated={handleAdventureCreated}
+            onSubmit={sessionLogService.createAdventure}
+            onChange={handleAdventureChange}
             onCancel={() => setIsCreatingAdventure(false)}
           />
         )}

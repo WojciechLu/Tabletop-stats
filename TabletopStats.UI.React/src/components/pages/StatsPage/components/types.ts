@@ -29,13 +29,6 @@ export interface CreateAdventurePayload {
   campaignId: GUID;
 }
 
-export interface CreateAdventureWithCampaignPayload {
-  name: string;
-  description?: string;
-  campaignId?: GUID;
-  newCampaign?: CreateCampaignPayload;
-}
-
 export interface StatsFormProps {
   onSubmit: (data: SessionLogFormValues) => void;
 }

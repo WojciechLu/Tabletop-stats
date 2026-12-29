@@ -117,7 +117,6 @@ const StatsForm = ({ onExpandedChange }: StatsFormProps) => {
 
       {!isOneShot && (
         <CampaignAdventureSelect
-          rpgSystem={rpgSystem}
           setValue={setValue}
           fetchCampaigns={campaignService.fetchCampaigns}
           onExpandedChange={onExpandedChange}
