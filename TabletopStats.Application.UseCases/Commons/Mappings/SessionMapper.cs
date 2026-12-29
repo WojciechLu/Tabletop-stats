@@ -21,7 +21,7 @@ public static class SessionMapper
                 dest => dest.AdventureId, 
                 src => src.Adventure != null ? (Guid?)src.Adventure.Id : null)
             .Map(
-                dest => dest.CampaignId, 
-                src => src.Adventure != null ? (Guid?)src.Adventure.Campaign.Id : null);
+                dest => dest.CampaignId,
+                src => src.Adventure != null && src.Adventure.Campaign != null ? (Guid?)src.Adventure.Campaign.Id : null);
     }
 }

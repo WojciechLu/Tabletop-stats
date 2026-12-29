@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { UseFormSetValue } from "react-hook-form";
 
 import Select, { Item } from "../../../common/Modal/Select/Select";
@@ -9,32 +9,29 @@ import CampaignSelect from "./CampaignSelect";
 
 import campaignService from "../../../../services/campaignService";
 
-import {
-  Adventure,
-  Campaign,
-  SessionLogFormValues,
-} from "./types";
+import { SessionLogFormValues } from "./types";
 
-import { RpgSystem } from "../../../../models/RpgSystem";
 import { guid } from "../../../../models/types/Guid";
 import { SimpleName } from "../../../../models/SimpleName";
+import { ApiResponse } from "../../../../models/ApiResponse";
 import { CREATE_ADVENTURE, CREATE_CAMPAIGN } from "../../../../constants/createSessionLogs";
 import sessionLogService from "../../../../services/sessionLogService";
 
 interface Props {
   setValue: UseFormSetValue<SessionLogFormValues>;
-  fetchCampaigns: () => Promise<any>;
+  fetchCampaigns: () => Promise<ApiResponse<SimpleName[]>>;
   onExpandedChange: (expanded: boolean) => void;
+  campaignError?: string;
+  adventureError?: string;
 }
-
 
 const CampaignAdventureSelect = ({
   setValue,
   fetchCampaigns,
   onExpandedChange,
+  campaignError,
+  adventureError,
 }: Props) => {
-  const queryClient = useQueryClient();
-
   const [selectedCampaign, setSelectedCampaign] = useState<Item | null>(null);
   const [selectedAdventure, setSelectedAdventure] = useState<Item | null>(null);
   const [isCreatingAdventure, setIsCreatingAdventure] = useState(false);
@@ -45,12 +42,23 @@ const CampaignAdventureSelect = ({
     queryFn: campaignService.fetchAdventures,
   });
 
-  const adventures: SimpleName[] =
-    adventuresResponse?.data ?? [];
+  const adventures: SimpleName[] = useMemo(
+    () => adventuresResponse?.data ?? [],
+    [adventuresResponse],
+  );
 
-  const adventureOptions: Item[] = useMemo(
-    () => [
-      ...adventures.map((adventure) => ({
+  const adventureOptions: Item[] = useMemo(() => {
+    const selectedCampaignId = selectedCampaign?.value?.toLowerCase();
+    const matchingAdventures = selectedCampaignId
+      ? adventures.filter(
+          (adventure) =>
+            !adventure.campaignId ||
+            adventure.campaignId.toLowerCase() === selectedCampaignId,
+        )
+      : [];
+
+    return [
+      ...matchingAdventures.map((adventure) => ({
         label: adventure.name,
         value: adventure.id,
       })),
@@ -58,55 +66,78 @@ const CampaignAdventureSelect = ({
         label: "+ Create new Adventure",
         value: CREATE_ADVENTURE,
       },
-    ],
-    [adventures]
-  );
+    ];
+  }, [adventures, selectedCampaign]);
 
   useEffect(() => {
     onExpandedChange(isCreatingCampaign || isCreatingAdventure);
   }, [isCreatingCampaign, isCreatingAdventure, onExpandedChange]);
 
+  useEffect(() => {
+    return () => onExpandedChange(false);
+  }, [onExpandedChange]);
+
   const handleAdventureChange = (item: Item) => {
     if (item.value === CREATE_ADVENTURE) {
       setIsCreatingAdventure(true);
-      setValue("adventureId", undefined);
-      setValue("campaignId", guid(selectedCampaign?.value ?? ""));
+      setSelectedAdventure(null);
+      setValue("adventureId", undefined, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      if (selectedCampaign) {
+        setValue("campaignId", guid(selectedCampaign.value), {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
+      }
       return;
     }
 
     const adventure = adventureOptions.find(
-      (option) => option.value === item.value
+      (option) =>
+        option.value !== CREATE_ADVENTURE &&
+        option.value.toLowerCase() === item.value.toLowerCase(),
     );
 
-    if (!adventure) return;
+    if (!adventure || !selectedCampaign) return;
 
     setIsCreatingAdventure(false);
     setSelectedAdventure(adventure);
 
-    setValue("adventureId", guid(adventure.value));
-    setValue("campaignId", guid(selectedCampaign?.value ?? ""));
-  };
-
-  const handleCampaignChange = (campaign: Item | null) => {
-    setSelectedCampaign(campaign);
-    setIsCreatingCampaign(false);
-
-    setValue("adventureId", undefined);
-    setValue("campaignId", guid(campaign?.value ?? ""), {
+    setValue("adventureId", guid(adventure.value), {
       shouldDirty: true,
       shouldValidate: true,
     });
+    setValue("campaignId", guid(selectedCampaign.value), {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  };
 
+  const handleCampaignChange = (campaign: Item | null) => {
+    const isRealCampaign =
+      campaign !== null &&
+      campaign.value !== "" &&
+      campaign.value !== CREATE_CAMPAIGN;
+
+    setIsCreatingCampaign(!isRealCampaign);
+    setSelectedCampaign(isRealCampaign ? campaign : null);
+    setSelectedAdventure(null);
     setIsCreatingAdventure(false);
 
-    if(campaign?.value === CREATE_CAMPAIGN){
-      setIsCreatingCampaign(true)
-    }
+    setValue("campaignId", isRealCampaign ? guid(campaign.value) : undefined, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    setValue("adventureId", undefined, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
   };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-      {/* CAMPAIGN */}
       <div className="min-w-0 rounded-lg border p-3 grid content-start gap-y-3">
         <div>
           <h3 className="font-semibold">Campaign</h3>
@@ -119,9 +150,11 @@ const CampaignAdventureSelect = ({
           fetchCampaigns={fetchCampaigns}
           onChange={handleCampaignChange}
         />
+        {campaignError && (
+          <p className="text-sm text-red-500">{campaignError}</p>
+        )}
       </div>
 
-      {/* ADVENTURE */}
       <div className="min-w-0 rounded-lg border p-3 grid content-start gap-y-3">
         <div>
           <h3 className="font-semibold">Adventure</h3>
@@ -137,8 +170,11 @@ const CampaignAdventureSelect = ({
           onChange={handleAdventureChange}
           disabled={!selectedCampaign}
         />
+        {adventureError && (
+          <p className="text-sm text-red-500">{adventureError}</p>
+        )}
 
-        {isCreatingAdventure && (
+        {isCreatingAdventure && selectedCampaign && (
           <CreateAdventureForm
             campaign={selectedCampaign}
             onSubmit={sessionLogService.createAdventure}

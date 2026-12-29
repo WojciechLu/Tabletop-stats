@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TabletopStats.Application.UseCases;
+using TabletopStats.Application.UseCases.Commons.Time;
 using TabletopStats.Infrastructure;
 using TabletopStats.UI.Net;
 
@@ -17,6 +18,11 @@ builder.Services.AddDbContext<RpgContext>(options =>
 
 builder.Services.AddInjectionInfrastructure();
 builder.Services.AddApplication();
+
+// Single time provider instance shared by the whole backend.
+builder.Services.AddSingleton<UtcTimeProvider>();
+builder.Services.AddSingleton<TimeProvider>(provider =>
+    provider.GetRequiredService<UtcTimeProvider>());
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -48,12 +54,12 @@ var summaries = new[]
     "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
 };
 
-app.MapGet("/weatherforecast", () =>
+app.MapGet("/weatherforecast", (UtcTimeProvider timeProvider) =>
     {
         var forecast = Enumerable.Range(1, 5).Select(index =>
                 new WeatherForecast
                 (
-                    DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+                    timeProvider.TodayUtc().AddDays(index),
                     Random.Shared.Next(-20, 55),
                     summaries[Random.Shared.Next(summaries.Length)]
                 ))

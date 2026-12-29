@@ -1,8 +1,33 @@
 import { RpgSystem } from "../../../../models/RpgSystem";
-import { SessionLog } from "../../../../models/SessionLog";
 import { GUID } from "../../../../models/types/Guid";
+import { Player } from "../../../../models/Player";
 
-export type SessionLogFormValues = SessionLog;
+export interface SessionLogFormValues {
+  sessionName: string;
+  description: string;
+  startDate: string;
+  startHour: string;
+  endDate: string;
+  endHour: string;
+  rpgSystem?: RpgSystem;
+  gameMaster?: Player;
+  players: Player[];
+  adventureId?: GUID;
+  campaignId?: GUID;
+  isOneShot: boolean;
+}
+
+export interface CreateSessionLogPayload {
+  adventureId?: GUID;
+  campaignId?: GUID;
+  sessionName: string;
+  description: string;
+  startTime: string;
+  endTime: string;
+  rpgSystem: RpgSystem;
+  gameMaster?: Player | null;
+  players: Player[];
+}
 
 export interface Campaign {
   campaignId: GUID;
@@ -27,8 +52,4 @@ export interface CreateAdventurePayload {
   name: string;
   description?: string;
   campaignId: GUID;
-}
-
-export interface StatsFormProps {
-  onSubmit: (data: SessionLogFormValues) => void;
 }

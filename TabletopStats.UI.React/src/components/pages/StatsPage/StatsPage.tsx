@@ -3,8 +3,12 @@ import { useMemo, useState } from "react";
 import { SimpleTable, Theme, type ReactColumnDef } from "@simple-table/react";
 import "@simple-table/react/styles.css";
 import sessionLogService from "../../../services/sessionLogService";
-import { guid } from "../../../models/types/Guid";
+import { defaultUser } from "../../../constants/hardcodedUser";
 import { SessionLogParsed } from "../../../models/SessionLog";
+import {
+  formatDurationHoursMinutes,
+  timeProvider,
+} from "../../../utils/time";
 import Footer from "./Footer";
 import CreateSessionLogModal from "../../common/Modal/CreateSessionLogModal";
 import StatsForm from "./StatsForm";
@@ -90,7 +94,7 @@ const StatsPage = ({
       sessionLogService.fetchPlayerSessionLogs(
         pageNumber,
         pageSize,
-        guid("D6434E4D-0B8C-4892-9803-4702038BB818")
+        defaultUser
       ),
     placeholderData: keepPreviousData,
   });
@@ -98,20 +102,22 @@ const StatsPage = ({
   const parsedRows: SessionLogParsed[] = useMemo(() => {
     if (!data) return [];
     return data.data.map((value) => {
+      const startMs = timeProvider.parseUtc(value.startTime);
+      const endMs = timeProvider.parseUtc(value.endTime);
       const parsedRow: SessionLogParsed = {
         sessionId: value.sessionId,
         sessionName: value.sessionName,
         description: value.description,
-        parsedStartTime: value.startTime.split("T")[0],
-        parsedEndTime: value.endTime.split("T")[0],
-        duration: `${value.duration.split(":")[0]}:${value.duration.split(":")[1]}`,
+        parsedStartTime: timeProvider.formatUtcDate(value.startTime),
+        parsedEndTime: timeProvider.formatUtcDate(value.endTime),
+        duration: formatDurationHoursMinutes(endMs - startMs),
         playerNames: value.players.map((x) => x.name),
         gameMasterName: value.gameMaster?.name,
         rpgSystemName: value.rpgSystem.name,
       };
       return parsedRow;
     });
-  }, [pageNumber, pageSize, data]);
+  }, [data]);
 
   const onCreateLogClick = () => {
     onShowModal(true);
@@ -153,7 +159,10 @@ const StatsPage = ({
           title="Create session log"
           isExpanded={isModalExpanded}
         >
-          <StatsForm onExpandedChange={setIsModalExpanded} />
+          <StatsForm
+            onExpandedChange={setIsModalExpanded}
+            onClose={onCloseModal}
+          />
         </CreateSessionLogModal>
       )}
     </>

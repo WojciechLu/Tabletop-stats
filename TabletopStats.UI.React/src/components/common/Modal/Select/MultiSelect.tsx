@@ -8,7 +8,8 @@ export interface Item {
 interface SelectProps {
   label: string;
   options: Item[];
-  onChange: (...event: any[]) => void;
+  value?: Item[];
+  onChange: (items: Item[]) => void;
   disabled?: boolean;
 }
 
@@ -17,14 +18,23 @@ const SELECT_OPEN_EVENT = "custom-select-open";
 const MultiSelect = ({
   label,
   options,
+  value,
   onChange,
   disabled = false,
 }: SelectProps) => {
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>(() =>
+    value ? value.map((item) => item.value) : [],
+  );
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 
   const selectRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (value) {
+      setSelected(value.map((item) => item.value));
+    }
+  }, [value]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -52,6 +62,7 @@ const MultiSelect = ({
   }, []);
 
   const toggleDropdown = () => {
+    if (disabled) return;
     if (!open) {
       window.dispatchEvent(new CustomEvent(SELECT_OPEN_EVENT));
       setOpen(true);
@@ -61,13 +72,19 @@ const MultiSelect = ({
     }
   };
 
-  const toggleItem = (value: string) => {
-    const updatedList = selected.includes(value)
-      ? selected.filter((i) => i !== value)
-      : [...selected, value];
+  const toggleItem = (itemValue: string) => {
+    if (disabled) return;
 
-    setSelected(updatedList);
-    onChange(updatedList);
+    const updatedValues = selected.includes(itemValue)
+      ? selected.filter((i) => i !== itemValue)
+      : [...selected, itemValue];
+
+    setSelected(updatedValues);
+    onChange(
+      updatedValues
+        .map((id) => options.find((option) => option.value === id))
+        .filter((item): item is Item => item !== undefined),
+    );
   };
 
   const filteredOptions = options.filter((item) =>
@@ -128,21 +145,22 @@ const MultiSelect = ({
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          {selected.map((value) => {
-            const item = options.find((i) => i.value === value);
+          {selected.map((id) => {
+            const item = options.find((i) => i.value === id);
 
             if (!item) return null;
 
             return (
               <span
-                key={value}
+                key={id}
                 className="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-800"
               >
                 {item.label}
 
                 <button
                   type="button"
-                  onClick={() => toggleItem(value)}
+                  disabled={disabled}
+                  onClick={() => toggleItem(id)}
                   className="ml-2"
                 >
                   ×
