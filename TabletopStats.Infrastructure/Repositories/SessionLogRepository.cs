@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TabletopStats.Application.Dto;
 using TabletopStats.Application.Interface.Persistence;
 using TabletopStats.Domain.Entities;
+using TabletopStats.Domain.Models;
 
 namespace TabletopStats.Infrastructure.Repositories;
 
@@ -31,31 +33,52 @@ public class SessionLogRepository(RpgContext context): ISessionLogRepository
     {
         throw new NotImplementedException();
     }
-    public async Task<IEnumerable<SessionLog>> GetPlayerLogsAsync(Guid requestPlayerId, int pageNumber, int pageSize)
+    public async Task<SessionTable> GetPlayerLogsAsync(Guid requestPlayerId, int pageNumber, int pageSize)
     {
-        var sessionLogs = await context.SessionLogs
+        var allPlayerSessions = context.SessionLogs
+            .AsNoTracking()
             .Include(x => x.Players)
             .Include(x => x.GameMaster)
             .Include(x => x.RpgSystem)
-            .Where(x => x.Players.Any(y => y.Id == requestPlayerId))
+            .Include(x => x.Adventure)
+            .ThenInclude(x => x!.Campaign)
+            .Where(x => x.Players.Any(y => y.Id == requestPlayerId)
+                        || (x.GameMaster != null && x.GameMaster.Id == requestPlayerId));
+        var total = allPlayerSessions.Count();
+        var sessionLogs = await allPlayerSessions
             .OrderBy(x => x.StartTime)
+            .ThenBy(x => x.SessionId)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
-        return sessionLogs;
+        return new SessionTable
+        {
+            SessionLogs = sessionLogs,
+            TotalCount = total
+        };
     }
 
-    public async Task<IEnumerable<SessionLog>> GetGameMasterLogsAsync(Guid requestPlayerId, int pageNumber, int pageSize)
+    public async Task<SessionTable> GetGameMasterLogsAsync(Guid requestPlayerId, int pageNumber, int pageSize)
     {
-        var sessionLogs = await context.SessionLogs
+        var queryable = context.SessionLogs
+            .AsNoTracking()
             .Include(x => x.Players)
             .Include(x => x.GameMaster)
             .Include(x => x.RpgSystem)
-            .Where(x => x.GameMaster != null && x.GameMaster.Id == requestPlayerId)
+            .Include(x => x.Adventure)
+            .ThenInclude(x => x!.Campaign)
+            .Where(x => x.GameMaster != null && x.GameMaster.Id == requestPlayerId);
+        var total = queryable.Count();
+        var sessionLogs = await queryable
             .OrderBy(x => x.StartTime)
+            .ThenBy(x => x.SessionId)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
-        return sessionLogs;
+        return new SessionTable
+        {
+            SessionLogs = sessionLogs,
+            TotalCount = total
+        };
     }
 }

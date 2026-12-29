@@ -6,36 +6,51 @@ export interface Item {
   label: string;
 }
 
-interface SelectProps {
+interface BaseSelectProps {
   label: string;
   options: Item[];
-  value?: Item | null;
-  multi?: boolean;
   disabled?: boolean;
-  onChange: (...event: any[]) => void;
 }
 
-const Select = ({
-  label,
-  options,
-  value,
-  multi,
-  disabled = false,
-  onChange,
-}: SelectProps) => {
-  return multi ? (
-    <MultiSelect
-      label={label}
-      options={options}
-      onChange={onChange}
-      disabled={disabled}
-    />
-  ) : (
+type SingleSelectWrapperProps = BaseSelectProps & {
+  multi?: false;
+  value?: Item | null;
+} & (
+    | { onChange: (item: Item) => void }
+    | { disabled: true; onChange?: (item: Item) => void }
+  );
+
+type MultiSelectWrapperProps = BaseSelectProps & {
+  multi: true;
+  value?: Item[];
+} & (
+    | { onChange: (items: Item[]) => void }
+    | { disabled: true; onChange?: (items: Item[]) => void }
+  );
+
+type SelectProps = SingleSelectWrapperProps | MultiSelectWrapperProps;
+
+const Select = (props: SelectProps) => {
+  const { label, options, disabled = false } = props;
+
+  if (props.multi) {
+    return (
+      <MultiSelect
+        label={label}
+        options={options}
+        value={props.value}
+        onChange={props.onChange}
+        disabled={disabled}
+      />
+    );
+  }
+
+  return (
     <SingleSelect
       label={label}
       options={options}
-      value={value}
-      onChange={onChange}
+      value={props.value}
+      onChange={props.onChange}
       disabled={disabled}
     />
   );

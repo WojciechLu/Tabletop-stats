@@ -2,25 +2,24 @@ import { useState } from "react";
 
 import Button from "../../../common/Button";
 import { CreateCampaignPayload } from "./types";
+import { getErrorMessage } from "../../../../utils/apiError";
 
 interface Props {
-  onSubmit: (
-    data: CreateCampaignPayload
-  ) => Promise<unknown>;
+  onSubmit: (data: CreateCampaignPayload) => Promise<unknown>;
   onCancel: () => void;
 }
 
-const CreateCampaignForm = ({
-  onSubmit,
-  onCancel,
-}: Props) => {
+const CreateCampaignForm = ({ onSubmit, onCancel }: Props) => {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async () => {
-    if (!name.trim() || isPending) return;
+    if (!name.trim() || isPending) {
+      if (!name.trim()) setError("Campaign name is required.");
+      return;
+    }
 
     setIsPending(true);
     setError(null);
@@ -30,8 +29,8 @@ const CreateCampaignForm = ({
         name: name.trim(),
         description: description.trim(),
       });
-    } catch {
-      setError("Failed to create Campaign.");
+    } catch (err) {
+      setError(await getErrorMessage(err, "Failed to create Campaign."));
     } finally {
       setIsPending(false);
     }
@@ -56,15 +55,15 @@ const CreateCampaignForm = ({
         className="w-full min-w-0 rounded-md border p-2"
       />
 
-      {error && (
-        <p className="text-sm text-red-500">{error}</p>
-      )}
+      {error && <p className="text-sm text-red-500">{error}</p>}
 
       <div className="flex flex-wrap gap-2">
         <Button
           label={isPending ? "Creating..." : "Create Campaign"}
           onClick={handleSubmit}
+          disabled={isPending || !name.trim()}
         />
+        <Button label="Cancel" onClick={onCancel} disabled={isPending} />
       </div>
     </div>
   );

@@ -7,18 +7,19 @@ using TabletopStats.Application.UseCases.Commons.Bases;
 namespace TabletopStats.Application.UseCases.Campaigns.Queries.GetAdventuresQuery;
 
 public class GetAdventuresHandler(IUnitOfWork unitOfWork)
-    : IRequestHandler<GetAdventuresQuery, BaseResponse<IEnumerable<NameDto>>>
+    : IRequestHandler<GetAdventuresQuery, BaseResponse<IEnumerable<AdventureDto>>>
 {
-    public async ValueTask<BaseResponse<IEnumerable<NameDto>>> Handle(GetAdventuresQuery request, CancellationToken cancellationToken)
+    public async ValueTask<BaseResponse<IEnumerable<AdventureDto>>> Handle(GetAdventuresQuery request, CancellationToken cancellationToken)
     {
-        var adventutes = await unitOfWork.Adventures.GetAllAsync();
-        return new BaseResponse<IEnumerable<NameDto>>
+        var adventures = await unitOfWork.Adventures.GetAllAsync();
+        return new BaseResponse<IEnumerable<AdventureDto>>
         {
             success = true,
-            Data = adventutes.Select(x => new NameDto
+            Data = adventures.Select(x => new AdventureDto
             {
                 Id = x.Id,
-                Name = x.Name
+                Name = x.Name,
+                CampaignId = x.Campaign?.Id
             }),
             Message = null,
             Errors = null

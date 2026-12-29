@@ -4,7 +4,7 @@ using TabletopStats.Application.UseCases.Commons.Bases;
 
 namespace TabletopStats.Application.UseCases.Campaigns.Queries.GetAdventuresQuery;
 
-public class GetAdventuresQuery: IRequest<BaseResponse<IEnumerable<NameDto>>>
+public class GetAdventuresQuery: IRequest<BaseResponse<IEnumerable<AdventureDto>>>
 {
     
 }

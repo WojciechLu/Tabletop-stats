@@ -6,21 +6,25 @@ using TabletopStats.Application.UseCases.Commons.Bases;
 
 namespace TabletopStats.Application.UseCases.SessionLog.Queries.GetPlayerLogs;
 
-public class GetPlayerLogsHandler(IUnitOfWork unitOfWork, IMapper mapper) : IRequestHandler<GetPlayerLogsQuery, BaseResponse<IEnumerable<SessionLogDto>>>
+public class GetPlayerLogsHandler(IUnitOfWork unitOfWork, IMapper mapper) : IRequestHandler<GetPlayerLogsQuery, BaseResponse<SessionSearchResult>>
 {
-    public async ValueTask<BaseResponse<IEnumerable<SessionLogDto>>> Handle(GetPlayerLogsQuery request, CancellationToken cancellationToken)
+    public async ValueTask<BaseResponse<SessionSearchResult>> Handle(GetPlayerLogsQuery request, CancellationToken cancellationToken)
     {
         var sessions = await unitOfWork.SessionLogs.GetPlayerLogsAsync(request.PlayerId, request.PageNumber, request.PageSize);
-        var sessionDtos = mapper.Map<IEnumerable<SessionLogDto>>(sessions);
+        var sessionDtos = mapper.Map<IEnumerable<SessionLogDto>>(sessions.SessionLogs);
         var sessionDts = sessionDtos.Select(x => x with
         {
             Duration = x.EndTime - x.StartTime
         }).ToList().AsReadOnly();
         
-        return new BaseResponse<IEnumerable<SessionLogDto>>
+        return new BaseResponse<SessionSearchResult>
         {
             success = true,
-            Data = sessionDts
+            Data = new SessionSearchResult()
+            {
+                SessionLogs = sessionDts.ToList(),
+                TotalCount = sessions.TotalCount
+            }
         };
     }
 }

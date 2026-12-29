@@ -4,7 +4,7 @@ using TabletopStats.Application.UseCases.Commons.Bases;
 
 namespace TabletopStats.Application.UseCases.SessionLog.Queries.GetGameMasterLogs;
 
-public class GetGameMasterLogsQuery: IRequest<BaseResponse<IEnumerable<SessionLogDto>>>
+public class GetGameMasterLogsQuery: IRequest<BaseResponse<SessionSearchResult>>
 {
     public Guid GameMasterId { get; set; }
     public int PageSize { get; set; }

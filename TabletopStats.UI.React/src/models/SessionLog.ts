@@ -2,7 +2,6 @@ import { Row } from "simple-table-core";
 import { Player } from "./Player";
 import { RpgSystem } from "./RpgSystem";
 import { GUID } from "./types/Guid";
-import { TimeSpan } from "./types/timepan";
 
 export interface SessionLog {
     sessionId: GUID,
@@ -16,7 +15,7 @@ export interface SessionLog {
     players: Player[],
     gameMaster?: Player,
     rpgSystem: RpgSystem,
-    isOneShot: boolean
+    isOneShot?: boolean
 }
 
 export interface SessionLogParsed extends Row {

@@ -10,7 +10,7 @@ interface SingleSelectProps {
   options: Item[];
   value?: Item | null;
   disabled?: boolean;
-  onChange: (item: Item) => void;
+  onChange?: (item: Item) => void;
 }
 
 const SELECT_OPEN_EVENT = "custom-select-open";
@@ -71,7 +71,7 @@ const SingleSelect = ({
 
   const toggleItem = (item: Item) => {
     setSelected(item);
-    onChange(item);
+    onChange?.(item);
     setOpen(false);
     setSearch("");
   };

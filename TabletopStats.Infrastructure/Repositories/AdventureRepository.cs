@@ -25,7 +25,7 @@ public class AdventureRepository(RpgContext context): IAdventureRepository
 
     public async Task<Adventure?> GetAsync(Guid id)
     {
-        return await context.Adventures.FirstOrDefaultAsync(x => x.Id == id);
+        return await context.Adventures.Include(x => x.Campaign).FirstOrDefaultAsync(x => x.Id == id);
     }
 
     public async Task<IEnumerable<Adventure>> GetAllAsync()

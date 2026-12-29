@@ -5,6 +5,7 @@ import "simple-table-core/styles.css";
 
 interface FooterProps extends FooterRendererProps{
   onCreateLogClick: () => void,
+  setPageNumber: React.Dispatch<React.SetStateAction<number>>
 }
 
 const Footer = ({

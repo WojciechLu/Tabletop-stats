@@ -7,6 +7,7 @@ namespace TabletopStats.Application.UseCases.SessionLog.Commands.CreateSessionLo
 public class CreateSessionLogCommand: IRequest<BaseResponse<bool>>
 {
     public Guid? AdventureId { get; set; }
+    public Guid? CampaignId { get; set; }
     public string SessionName { get; set; }
     public string Description { get; set; }
     public DateTime StartTime { get; set; }
