@@ -36,9 +36,9 @@ public class PersonRepository(RpgContext context): IPersonRepository
         return person;
     }
 
-    public Task<IEnumerable<Person>> GetAllAsync()
+    public async Task<IEnumerable<Person>> GetAllAsync()
     {
-        throw new NotImplementedException();
+        return await context.Persons.ToListAsync();
     }
 
     public async Task<List<Person>> GetList(IEnumerable<Guid> select)

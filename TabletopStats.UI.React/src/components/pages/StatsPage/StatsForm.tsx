@@ -13,7 +13,11 @@ import dictionaryService from "../../../services/dictionaryService";
 import campaignService from "../../../services/campaignService";
 
 import CampaignAdventureSelect from "./components/CampaignAdventureSelect";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import accountService from "../../../services/accountService";
+import { Player } from "../../../models/Player";
+import { defaultUser } from "../../../constants/hardcodedUser";
+import { guid } from "../../../models/types/Guid";
 
 interface StatsFormProps {
   onExpandedChange: (expanded: boolean) => void;
@@ -21,9 +25,14 @@ interface StatsFormProps {
 
 const StatsForm = ({ onExpandedChange }: StatsFormProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const { data } = useQuery({
+  const { data: rpgSystems } = useQuery({
     queryKey: ["fetchRpgSystems"],
     queryFn: () => dictionaryService.fetchRpgSystems(""),
+    placeholderData: keepPreviousData,
+  });
+  const { data: playersResponse } = useQuery({
+    queryKey: ["fetchAllPlayers"],
+    queryFn: () => accountService.fetchAllAccounts(),
     placeholderData: keepPreviousData,
   });
 
@@ -47,7 +56,34 @@ const StatsForm = ({ onExpandedChange }: StatsFormProps) => {
   });
 
   const isOneShot = watch("isOneShot");
-  const rpgSystem = watch("rpgSystem");
+  const gameMaster = watch("gameMaster");
+
+  const players: Player[] = playersResponse?.data ?? [];
+  const playerItems: Item[] = useMemo(
+    () => [
+      ...players.map((adventure) => ({
+        label: adventure.name,
+        value: adventure.id,
+      })),
+    ],
+    [players],
+  );
+  useEffect(() => {
+    var gameMasterItem = playerItems.find(
+      (x) => x.value.toUpperCase() == defaultUser.toString().toUpperCase(),
+    );
+    if (
+      gameMasterItem?.value != gameMaster?.id &&
+      gameMasterItem?.value &&
+      gameMasterItem.label
+    ) {
+      var gameMasterPlayer: Player = {
+        id: guid(gameMasterItem?.value),
+        name: gameMasterItem?.label,
+      };
+      setValue("gameMaster", gameMasterPlayer);
+    }
+  }, [playerItems]);
 
   useEffect(() => {
     if (isOneShot) {
@@ -80,7 +116,7 @@ const StatsForm = ({ onExpandedChange }: StatsFormProps) => {
           <Select
             label="RPG System"
             options={
-              data?.data.map<Item>((system) => ({
+              rpgSystems?.data.map<Item>((system) => ({
                 label: system.name,
                 value: system.code,
               })) ?? []
@@ -105,11 +141,9 @@ const StatsForm = ({ onExpandedChange }: StatsFormProps) => {
           setValue("isOneShot", !isOneShot);
 
           if (isOneShot) {
-            // Po przejściu na Adventure użytkownik wybierze powiązane dane.
             return;
           }
 
-          // Po przejściu na One-shot usuwamy powiązania.
           setValue("adventureId", undefined);
           setValue("campaignId", undefined);
         }}
@@ -123,8 +157,15 @@ const StatsForm = ({ onExpandedChange }: StatsFormProps) => {
         />
       )}
 
-      <Select label="Game Master" options={[]} />
-      <Select label="Players" options={[]} />
+      <Select
+        label="Game Master"
+        value={playerItems.find(
+          (x) => x.value.toUpperCase() == defaultUser.toString().toUpperCase(),
+        )}
+        options={playerItems}
+        disabled
+      />
+      <Select label="Players" options={playerItems} multi/>
 
       <Button label="Send session log" onClick={onSubmit} />
     </div>
