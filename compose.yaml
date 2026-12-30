@@ -1,0 +1,99 @@
+﻿services:
+  # FRONTEND - REACT
+  frontend:
+    build:
+      context: ./TabletopStats.UI.React
+      dockerfile: Dockerfile
+  
+    container_name: app_frontend
+  
+    ports:
+      - "3000:5173"
+  
+    volumes:
+      - ./TabletopStats.UI.React:/app
+      - /app/node_modules
+  
+    depends_on:
+      - backend
+  
+    restart: unless-stopped
+  
+    networks:
+      - app_network
+
+
+  # BACKEND - ASP.NET CORE
+  backend:
+    build:
+      context: .
+      dockerfile: TabletopStats.UI.Net/Dockerfile
+
+    container_name: app_backend
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+
+      ConnectionStrings__RpgContext: "Server=db,1433;Database=appdb;User Id=sa;Password=${DB_PASSWORD};TrustServerCertificate=True;Encrypt=True;"
+
+    ports:
+      - "5000:8080"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+    networks:
+      - app_network
+
+
+  # DATABASE - MYSQL
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+
+    container_name: app_mssql
+
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD}
+
+    ports:
+      - "1434:1433"
+
+    volumes:
+      - mssql_data:/var/opt/mssql
+
+    healthcheck:
+      test:
+        [
+          # "CMD-SHELL",
+          # "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q 'SELECT 1' || exit 1"
+          "CMD",
+          "/bin/bash",
+          "-c",
+          "echo > /dev/tcp/127.0.0.1/1433"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+
+    restart: unless-stopped
+
+    networks:
+      - app_network
+
+
+# NETWORK
+networks:
+  app_network:
+    driver: bridge
+
+
+# PERSISTENT STORAGE
+volumes:
+  mssql_data:

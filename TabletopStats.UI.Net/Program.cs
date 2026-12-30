@@ -30,6 +30,13 @@ builder.Services.AddCors(options => options.AddPolicy(
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider
+        .GetRequiredService<RpgContext>();
+
+    dbContext.Database.Migrate();
+}
 app.MapControllers();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
