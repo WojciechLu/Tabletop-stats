@@ -43,6 +43,8 @@
     depends_on:
       db:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
     restart: unless-stopped
 
@@ -70,8 +72,6 @@
     healthcheck:
       test:
         [
-          # "CMD-SHELL",
-          # "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q 'SELECT 1' || exit 1"
           "CMD",
           "/bin/bash",
           "-c",
@@ -87,6 +87,30 @@
     networks:
       - app_network
 
+  # RABBITMQ
+  rabbitmq:
+    image: rabbitmq:4.4.2-management
+    container_name: app_rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # Management UI
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "/bin/bash",
+          "-c",
+          "rabbitmq-diagnostics -q ping"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+    restart: unless-stopped
 
 # NETWORK
 networks:
@@ -97,3 +121,4 @@ networks:
 # PERSISTENT STORAGE
 volumes:
   mssql_data:
+  rabbitmq_data:
