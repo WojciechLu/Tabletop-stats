@@ -1,15 +1,26 @@
-﻿using FluentValidation;
+﻿using System.Text;
+using System.Text.Json;
+using FluentValidation;
 using Mediator;
+using Microsoft.Extensions.Options;
+using RabbitMQ.AMQP.Client;
+using RabbitMQ.AMQP.Client.Impl;
 using TabletopStats.Application.Interface.Persistence;
 using TabletopStats.Application.UseCases.Commons.Bases;
 using TabletopStats.Application.UseCases.Commons.Time;
+using TabletopStats.Contracts;
+using TabletopStats.Domain.Settings;
+using TabletopStats.RabbitMqConnector;
+using TabletopStats.RabbitMqConnector.CreateSessionPublisher;
+using IPublisher = RabbitMQ.AMQP.Client.IPublisher;
 
 namespace TabletopStats.Application.UseCases.SessionLog.Commands.CreateSessionLog;
 
 public class CreateSessionLogHandler(
     IUnitOfWork unitOfWork,
     IValidator<CreateSessionLogCommand> validator,
-    UtcTimeProvider timeProvider)
+    UtcTimeProvider timeProvider,
+    IRabbitMqPublisher publisher)
     : IRequestHandler<CreateSessionLogCommand, BaseResponse<bool>>
 {
     public async ValueTask<BaseResponse<bool>> Handle(CreateSessionLogCommand request, CancellationToken cancellationToken)
@@ -92,6 +103,22 @@ public class CreateSessionLogHandler(
             };
 
             await unitOfWork.SessionLogs.InsertAsync(session);
+
+            await publisher.PublishAsync(JsonSerializer.Serialize(new SessionLogged
+            {
+                EventId = "EventId",
+                SessionId = session.SessionId,
+                SessionName = session.SessionName,
+                RpgSystemCode = session.RpgSystem.Code,
+                GameMasterId = session.GameMaster?.Id,
+                PlayerIds = session.Players.Select(x => x.Id).ToArray(),
+                StartUtc = startTimeUtc,
+                EndUtc = endTimeUtc,
+                CampaignId = session.Adventure?.Campaign.Id,
+                AdventureId = session.Adventure?.Id,
+                OccuredOnUtc = timeProvider.GetUtcNow()
+            }));
+            
             return new BaseResponse<bool>
             {
                 success = true,

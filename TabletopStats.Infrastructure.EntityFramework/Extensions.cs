@@ -4,7 +4,7 @@ using TabletopStats.Infrastructure.Repositories;
 
 namespace TabletopStats.Infrastructure;
 
-public static class ConfigureServices
+public static class Extensions
 {
     public static IServiceCollection AddInjectionInfrastructure(this IServiceCollection services)
     {

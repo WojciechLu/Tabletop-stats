@@ -40,7 +40,7 @@ namespace TabletopStats.Infrastructure.Migrations
                     b.ToTable("PlayerSessionLog", (string)null);
                 });
 
-            modelBuilder.Entity("TabletopStats.Infrastructure.Entity.Person", b =>
+            modelBuilder.Entity("TabletopStats.Infrastructure.EntityFramework.Entity.Person", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -55,7 +55,7 @@ namespace TabletopStats.Infrastructure.Migrations
                     b.ToTable("Persons");
                 });
 
-            modelBuilder.Entity("TabletopStats.Infrastructure.Entity.RpgSystem", b =>
+            modelBuilder.Entity("TabletopStats.Infrastructure.EntityFramework.Entity.RpgSystem", b =>
                 {
                     b.Property<Guid>("SystemId")
                         .ValueGeneratedOnAdd()
@@ -70,7 +70,7 @@ namespace TabletopStats.Infrastructure.Migrations
                     b.ToTable("RpgSystems");
                 });
 
-            modelBuilder.Entity("TabletopStats.Infrastructure.Entity.SessionLog", b =>
+            modelBuilder.Entity("TabletopStats.Infrastructure.EntityFramework.Entity.SessionLog", b =>
                 {
                     b.Property<Guid>("SessionId")
                         .ValueGeneratedOnAdd()
@@ -103,27 +103,27 @@ namespace TabletopStats.Infrastructure.Migrations
 
             modelBuilder.Entity("PersonSessionLog", b =>
                 {
-                    b.HasOne("TabletopStats.Infrastructure.Entity.Person", null)
+                    b.HasOne("TabletopStats.Infrastructure.EntityFramework.Entity.Person", null)
                         .WithMany()
                         .HasForeignKey("PlayersId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("TabletopStats.Infrastructure.Entity.SessionLog", null)
+                    b.HasOne("TabletopStats.Infrastructure.EntityFramework.Entity.SessionLog", null)
                         .WithMany()
                         .HasForeignKey("SessionPlayedSessionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("TabletopStats.Infrastructure.Entity.SessionLog", b =>
+            modelBuilder.Entity("TabletopStats.Infrastructure.EntityFramework.Entity.SessionLog", b =>
                 {
-                    b.HasOne("TabletopStats.Infrastructure.Entity.Person", "GameMaster")
+                    b.HasOne("TabletopStats.Infrastructure.EntityFramework.Entity.Person", "GameMaster")
                         .WithMany("SessionRan")
                         .HasForeignKey("GameMasterId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("TabletopStats.Infrastructure.Entity.RpgSystem", "RpgSystem")
+                    b.HasOne("TabletopStats.Infrastructure.EntityFramework.Entity.RpgSystem", "RpgSystem")
                         .WithMany()
                         .HasForeignKey("RpgSystemSystemId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -134,7 +134,7 @@ namespace TabletopStats.Infrastructure.Migrations
                     b.Navigation("RpgSystem");
                 });
 
-            modelBuilder.Entity("TabletopStats.Infrastructure.Entity.Person", b =>
+            modelBuilder.Entity("TabletopStats.Infrastructure.EntityFramework.Entity.Person", b =>
                 {
                     b.Navigation("SessionRan");
                 });

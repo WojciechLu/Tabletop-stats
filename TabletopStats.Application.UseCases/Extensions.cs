@@ -8,7 +8,7 @@ using TabletopStats.Application.UseCases.SessionLog.Commands.CreateSessionLog;
 
 namespace TabletopStats.Application.UseCases;
 
-public static class DependencyInjection
+public static class Extensions
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {

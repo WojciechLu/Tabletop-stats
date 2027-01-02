@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using TabletopStats.Application.UseCases;
 using TabletopStats.Application.UseCases.Commons.Time;
+using TabletopStats.Domain;
+using TabletopStats.Domain.Settings;
 using TabletopStats.Infrastructure;
+using TabletopStats.RabbitMqConnector;
 using TabletopStats.UI.Net;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,7 +21,8 @@ builder.Services.AddDbContext<RpgContext>(options =>
 
 builder.Services.AddInjectionInfrastructure();
 builder.Services.AddApplication();
-
+builder.Services.AddRabbitMq();
+builder.Services.AddDomain(builder.Configuration);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
